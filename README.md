@@ -50,7 +50,7 @@ Ask questions about code, understand architecture, trace logic — all in natura
 <!-- SCREENSHOT: Chat interface with streaming response and citations --> 
 >**Chat Interface - Indexing/Chunking**
 
-![Chat Interface - Indexing](image-3.png)
+![Chat Interface - Indexing](/images/image-3.png)
 ---
 
 ## ✨ Features

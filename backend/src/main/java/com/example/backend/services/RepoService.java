@@ -8,6 +8,7 @@ import com.example.backend.entity.Repository;
 import com.example.backend.entity.User;
 import com.example.backend.exceptions.NotFoundException;
 import com.example.backend.repository.RepositoryRepository;
+import com.example.backend.services.cache.RepositoryTreeCache;
 import com.example.backend.services.github.GithubApiClient;
 import com.example.backend.services.utils.TreeBuilder;
 import lombok.RequiredArgsConstructor;
@@ -19,6 +20,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -28,6 +30,7 @@ public class RepoService {
     private final RepositoryRepository repositoryRepository;
     private final UserService userService;
     private final GithubApiClient gitHubApiClient;
+    private final RepositoryTreeCache repositoryTreeCache;
 
     @Transactional  //list and syn user repo
     public List<RepositoryResponse> syncAndListRepos(UUID userId){
@@ -111,10 +114,20 @@ public class RepoService {
     @Transactional(readOnly = true) // get repository tree structure
     public TreeNodeDto getRepositoryTree(UUID repoId, UUID userId) {
         Repository repo = requireOwned(repoId, userId);
+
+        // --- Cache lookup ---
+        Optional<TreeNodeDto> cached = repositoryTreeCache.get(
+                repo.getOwner(), repo.getName(), repo.getDefaultBranch());
+        if (cached.isPresent()) {
+            return cached.get();
+        }
+
+        // --- Cache MISS: fetch from GitHub ---
         User user = userService.requiredById(userId);
         String token = userService.decryptAccessToken(user);
 
-        Map<String, Object> treeResponse = gitHubApiClient.getRepoTree(token, repo.getOwner(), repo.getName(), repo.getDefaultBranch());
+        Map<String, Object> treeResponse = gitHubApiClient.getRepoTree(
+                token, repo.getOwner(), repo.getName(), repo.getDefaultBranch());
 
         if (treeResponse == null) {
             return TreeNodeDto.builder()
@@ -127,7 +140,12 @@ public class RepoService {
         @SuppressWarnings("unchecked")
         List<Map<String, Object>> treeItems = (List<Map<String, Object>>) treeResponse.get("tree");
 
-        return TreeBuilder.buildTree(treeItems, repo.getName());
+        TreeNodeDto tree = TreeBuilder.buildTree(treeItems, repo.getName());
+
+        // --- Store in cache ---
+        repositoryTreeCache.put(repo.getOwner(), repo.getName(), repo.getDefaultBranch(), tree);
+
+        return tree;
     }
 
     public RepositoryResponse toResponse(Repository repo) {

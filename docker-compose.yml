@@ -16,5 +16,18 @@ services:
       interval: 5s
       timeout: 5s
       retries: 5
+  redis:
+    image: redis:7-alpine
+    container_name: gitchat-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - gitchat_redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
 volumes:
   devpilot_pg_data:
+  gitchat_redis_data:

@@ -1,0 +1,181 @@
+GitChat Project - Annotation Summary
+===================================
+
+This project uses Java annotations mainly from Spring Boot, Lombok, JPA, validation, and logging frameworks.
+Below is a brief explanation of each annotation found in the backend project.
+
+1. @SpringBootApplication
+   - Marks the main application class.
+   - Tells Spring Boot to start the application and enable auto-configuration.
+
+2. @Configuration
+   - Marks a class as a Spring configuration class.
+   - Used to define beans and custom application configuration.
+
+3. @EnableAsync
+   - Enables Spring’s asynchronous method execution.
+   - Allows methods to run in separate threads.
+
+4. @EnableWebSecurity
+   - Activates Spring Security configuration for web requests.
+
+5. @RestController
+   - Combines @Controller and @ResponseBody.
+   - Used for REST API controllers.
+
+6. @RequestMapping
+   - Maps HTTP requests to controller methods or classes.
+   - Base path for a controller.
+
+7. @GetMapping
+   - Shortcut for HTTP GET requests.
+   - Used for read operations such as fetching repos or chat messages.
+
+8. @PostMapping
+   - Shortcut for HTTP POST requests.
+   - Used for creating data such as sessions or messages.
+
+9. @RequestBody
+   - Binds the HTTP request body to a Java object.
+   - Used for incoming JSON payloads.
+
+10. @RequestParam
+   - Extracts values from request parameters in the URL.
+   - Example: ?repositoryId=...
+
+11. @PathVariable
+   - Extracts a value from the URL path.
+   - Example: /sessions/{id}
+
+12. @Valid
+   - Triggers bean validation on an object.
+   - Validates fields such as @NotNull.
+
+13. @ResponseStatus
+   - Sets the HTTP response status for an exception or method.
+   - Example: 400 BAD_REQUEST, 404 NOT_FOUND, 401 UNAUTHORIZED.
+
+14. @RestControllerAdvice
+   - A global exception handler for REST controllers.
+   - Central place to handle exceptions.
+
+15. @ExceptionHandler
+   - Handles a specific exception type.
+   - Used for custom error responses.
+
+16. @Bean
+   - Declares a Spring bean from a method.
+   - The returned object is managed by the Spring container.
+
+17. @Service
+   - Marks a class as a service layer component.
+   - Usually contains business logic.
+
+18. @Component
+   - General Spring-managed class annotation.
+   - Used for reusable beans that are not specifically controllers or services.
+
+19. @RequiredArgsConstructor
+   - Lombok annotation.
+   - Generates a constructor requiring final fields.
+   - Helps with dependency injection.
+
+20. @Value
+   - Injects a property value from application configuration.
+   - Example: @Value("${app.indexing.max-file-bytes:102400}")
+
+21. @Entity
+   - Marks a class as a JPA entity.
+   - The class is mapped to a database table.
+
+22. @Table
+   - Defines the database table name and table-level settings.
+
+23. @UniqueConstraint
+   - Adds a unique database constraint on one or more columns.
+
+24. @Id
+   - Marks a field as the primary key.
+
+25. @GeneratedValue
+   - Specifies how the primary key is generated.
+   - Example: UUID strategy.
+
+26. @Column
+   - Maps a Java field to a database column.
+   - Can set name, length, nullability, and SQL type.
+
+27. @Enumerated
+   - Maps an enum field to a database value.
+   - Usually stored as STRING.
+
+28. @Builder.Default
+   - Used with Lombok @Builder.
+   - Sets a default value when the field is not provided.
+
+29. @NotNull
+   - Validation annotation.
+   - Ensures a value is not null.
+
+30. @JsonProperty
+   - Maps a Java field to a JSON property name.
+   - Example: "isPrivate".
+
+31. @JsonInclude
+   - Controls whether null fields are included in JSON responses.
+
+32. @Getter
+   - Lombok annotation to generate getter methods.
+
+33. @Setter
+   - Lombok annotation to generate setter methods.
+
+34. @NoArgsConstructor
+   - Lombok annotation to generate a no-argument constructor.
+
+35. @AllArgsConstructor
+   - Lombok annotation to generate a constructor with all fields.
+
+36. @Builder
+   - Lombok annotation to generate builder pattern methods.
+
+37. @Data
+   - Lombok annotation that combines getter, setter, toString, equals, and hashCode generation.
+
+38. @Transactional
+   - Starts a database transaction for a method.
+   - Used to ensure data consistency.
+
+39. @Async
+   - Marks a method to run asynchronously.
+
+40. @SuppressWarnings
+   - Tells the compiler to suppress warnings for a specific issue.
+
+41. @Override
+   - Marks a method that overrides a parent class or interface method.
+
+42. @Slf4j
+   - Lombok annotation that creates a logger field named log.
+
+43. @SpringBootTest
+   - Used in tests to load the Spring application context.
+
+44. @Test
+   - JUnit annotation that marks test methods.
+
+45. @Repository
+   - Usually marks a data access class.
+   - In this project it appears commented out and is not active.
+
+Summary
+-------
+The project mainly uses annotations for:
+- Spring Boot app setup and REST APIs
+- Dependency injection and configuration
+- JPA database mapping
+- Validation rules and JSON serialization
+- Lombok code generation
+- Transaction and async behavior
+- Logging and testing
+

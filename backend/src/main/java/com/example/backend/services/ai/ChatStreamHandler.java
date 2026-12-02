@@ -42,6 +42,9 @@ public class ChatStreamHandler {
                     .name("user_message")
                     .data(savedUserMessage));
 
+            log.info("Chat provider: {}", chatModel.getClass().getSimpleName());
+            log.info("Chat model: {}", chatModel.getOptions().getModel());
+
             ChatClient.builder(chatModel)
                     .build()
                     .prompt()

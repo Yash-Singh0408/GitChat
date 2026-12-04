@@ -76,11 +76,12 @@ public class IndexingService {
                 .orElseThrow(() -> new NotFoundException("Repository not found"));
         String token = userService.decryptAccessToken(userService.requiredById(userId));
 
-        deleteExistingVectors(repoId.toString());
-
+        var snapshot = gitHubApiClient.resolveCommit(token, repo.getOwner(), repo.getName(), repo.getDefaultBranch());
+        String commitSha = snapshot.sha();
         Map<String, Object> tree = gitHubApiClient.getRepoTree(
-                token, repo.getOwner(), repo.getName(), repo.getDefaultBranch());
+                token, repo.getOwner(), repo.getName(), snapshot.treeSha());
         List<String> filePaths = listIndexableFiles(tree);
+        deleteExistingVectors(repoId.toString());
 
         updateProgress(repoId, filePaths.size(), 0, 0, IndexStatus.INDEXING, null);
 
@@ -91,8 +92,8 @@ public class IndexingService {
         for (String path : filePaths) {
             try {
                 String content = gitHubApiClient.getFileContent(
-                        token, repo.getOwner(), repo.getName(), path);
-                List<Document> chunks = codeChunker.chunkFile(repoId.toString(), path, content);
+                        token, repo.getOwner(), repo.getName(), path, commitSha);
+                List<Document> chunks = codeChunker.chunkFile(repoId.toString(), commitSha, path, content);
                 batch.addAll(chunks);
                 totalChunks += chunks.size();
                 if (batch.size() >= VECTOR_BATCH_SIZE) {
@@ -114,7 +115,7 @@ public class IndexingService {
             vectorStore.add(batch);
         }
 
-        markReady(repoId, filePaths.size(), processed, totalChunks, repo.getFullName());
+        markReady(repoId, filePaths.size(), processed, totalChunks, commitSha, repo.getFullName());
     }
 
     @SuppressWarnings("unchecked")
@@ -164,13 +165,15 @@ public class IndexingService {
     }
 
     @Transactional
-    protected void markReady(UUID repoId, int totalFiles, int processedFiles, int totalChunks, String fullName) {
+    protected void markReady(UUID repoId, int totalFiles, int processedFiles, int totalChunks,
+                             String commitSha, String fullName) {
         repositoryRepository.findById(repoId).ifPresent(repo -> {
             repo.setIndexStatus(IndexStatus.READY);
             repo.setFilesTotal(totalFiles);
             repo.setFilesProcessed(processedFiles);
             repo.setChunkCount(totalChunks);
             repo.setIndexedAt(Instant.now());
+            repo.setIndexedCommitSha(commitSha);
             repo.setErrorMessage(null);
             repo.setUpdatedAt(Instant.now());
             repositoryRepository.save(repo);

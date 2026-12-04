@@ -22,4 +22,13 @@ public class AppConfig {
         return executor;
     }
 
+    @Bean(name = "securityScanExecutor")
+    Executor securityScanExecutor() {
+        ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
+        executor.setCorePoolSize(1);
+        executor.setMaxPoolSize(1);
+        executor.setQueueCapacity(0);
+        executor.setThreadNamePrefix("security-scan-");
+        return executor;
+    }
 }

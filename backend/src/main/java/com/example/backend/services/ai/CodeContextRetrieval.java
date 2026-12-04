@@ -8,6 +8,7 @@ import org.springframework.ai.document.Document;
 import org.springframework.ai.vectorstore.SearchRequest;
 import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.ai.vectorstore.filter.FilterExpressionBuilder;
+import org.springframework.ai.vectorstore.filter.Filter;
 
 @Service
 @RequiredArgsConstructor
@@ -21,6 +22,18 @@ public class CodeContextRetrieval {
                 .eq(RagSettings.METADATA_REPO_ID, repositoryId.toString())
                 .build();
 
+        return retrieve(question, filter, false);
+    }
+
+    public RetrievedContext retrieveAtCommit(UUID repositoryId, String commitSha, String question) {
+        var filters = new FilterExpressionBuilder();
+        var filter = filters.and(
+                filters.eq(RagSettings.METADATA_REPO_ID, repositoryId.toString()),
+                filters.eq(RagSettings.METADATA_COMMIT_SHA, commitSha)).build();
+        return retrieve(question, filter, true);
+    }
+
+    private RetrievedContext retrieve(String question, Filter.Expression filter, boolean labelFiles) {
         var search = SearchRequest.builder()
                 .query(question)
                 .topK(RagSettings.TOP_K_CHUNKS)
@@ -35,12 +48,16 @@ public class CodeContextRetrieval {
                 .toList();
 
         var contextText = documents.stream()
-                .map(Document::getText)
+                .map(labelFiles ? this::withFileLabel : Document::getText)
                 .collect(Collectors.joining("\n\n---\n\n"));
 
         if (contextText.isBlank()) {
             contextText = NO_MATCHES;
         }
         return new RetrievedContext(citations, contextText);
+    }
+
+    private String withFileLabel(Document document) {
+        return "File: " + document.getMetadata().get("filePath") + "\n" + document.getText();
     }
 }

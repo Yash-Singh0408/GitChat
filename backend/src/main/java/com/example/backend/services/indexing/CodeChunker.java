@@ -30,7 +30,7 @@ public class CodeChunker {
         this.fileFilter = fileFilter;
     }
 
-    public List<Document> chunkFile(String repoId, String filePath, String content) {
+    public List<Document> chunkFile(String repoId, String commitSha, String filePath, String content) {
         if (content == null || content.isBlank()) {
             return List.of();
         }
@@ -38,32 +38,24 @@ public class CodeChunker {
         String language = fileFilter.detectLanguage(filePath);
         String header = "// File: " + filePath + "\n";
 
-        Document source = new Document(header + content, baseMetadata(repoId, filePath, language));
+        Map<String, Object> metadata = new HashMap<>();
+        metadata.put(RagSettings.METADATA_REPO_ID, repoId);
+        metadata.put(RagSettings.METADATA_COMMIT_SHA, commitSha);
+        metadata.put("filePath", filePath);
+        metadata.put("language", language);
+        Document source = new Document(header + content, metadata);
         List<Document> split = splitter.apply(List.of(source));
 
         return IntStream.range(0, split.size())
-                .mapToObj(i -> withChunkIndex(split.get(i), repoId, filePath, language, i))
+                .mapToObj(i -> withChunkIndex(split.get(i), metadata, i))
                 .toList();
-    }
-
-    private static Map<String, Object> baseMetadata(String repoId, String filePath, String language) {
-        Map<String, Object> metadata = new HashMap<>();
-        metadata.put(RagSettings.METADATA_REPO_ID, repoId);
-        metadata.put("filePath", filePath);
-        metadata.put("language", language);
-        return metadata;
     }
 
     private static Document withChunkIndex(
             Document chunk,
-            String repoId,
-            String filePath,
-            String language,
+            Map<String, Object> sourceMetadata,
             int chunkIndex) {
-        Map<String, Object> metadata = new HashMap<>(chunk.getMetadata());
-        metadata.put(RagSettings.METADATA_REPO_ID, repoId);
-        metadata.put("filePath", filePath);
-        metadata.put("language", language);
+        Map<String, Object> metadata = new HashMap<>(sourceMetadata);
         metadata.put("chunkIndex", chunkIndex);
         return new Document(chunk.getText(), metadata);
     }

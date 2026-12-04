@@ -225,6 +225,18 @@ The app starts on `http://localhost:3000`.
 
 ---
 
+## Vulnerability review
+
+1. Start Docker Desktop (or Docker Engine on Linux) on the machine running the backend. GitChat uses `semgrep/semgrep:1.183.0` and downloads it on the first scan. You can set `GITCHAT_SECURITY_SEMGREP_IMAGE` to override the scanner image.
+2. Index the repository. Open **Vulnerabilities** to see the indexed SHA. For older indexes without a displayed SHA, reindex from Chat.
+3. Click **Run security scan**. GitChat downloads the source at that SHA from GitHub, runs Semgrep, and saves the findings in scan history. Open a finding and choose **Review with AI** to see the evidence and a proposed fix when appropriate.
+
+The scanner accepts repository ZIPs up to 64 MiB compressed and 100 MiB expanded.
+
+**Import an existing SARIF report** also accepts SARIF 2.1.0 from other scanners. Provide the scanned commit SHA and use repository-relative file paths with source line numbers. GitChat displays up to 500 findings per scan.
+
+The review fetches the flagged source from GitHub at the scanned SHA and uses related code chunks from that same commit when available. For older scans without a matching index, it uses the flagged excerpt. The review can propose a diff for manual inspection. Applying, building, testing, and rescanning a proposed diff are manual steps.
+
 ## 📁 Project Structure
 
 ```

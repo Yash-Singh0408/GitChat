@@ -1,5 +1,3 @@
-import { refresh } from "next/cache";
-
 export type IndexStatus = "PENDING" | "INDEXING" | "READY" | "FAILED";
 
 export type User = {
@@ -23,6 +21,7 @@ export type Repository = {
   description: string | null;
   indexStatus: IndexStatus;
   indexedAt: string | null;
+  indexedCommitSha: string | null;
   chunkCount: number;
   filesTotal: number;
   filesProcessed: number;
@@ -54,6 +53,40 @@ export type Citation = {
   startLine: number | null;
   endLine: number | null;
   language: string | null;
+};
+
+export type SecurityScan = {
+  id: string;
+  commitSha: string;
+  findingCount: number;
+  skippedCount: number;
+  createdAt: string;
+  status: "RUNNING" | "COMPLETED" | "FAILED";
+  errorMessage: string | null;
+};
+
+export type SecurityFinding = {
+  id: number;
+  scanner: string;
+  ruleId: string;
+  level: "error" | "warning" | "note" | "none";
+  message: string;
+  path: string;
+  line: number;
+  endLine: number;
+};
+
+export type SecurityScanDetail = {
+  summary: SecurityScan;
+  findings: SecurityFinding[];
+};
+
+export type SecurityReview = {
+  explanation: string;
+  sourceExcerpt: string;
+  evidence: Citation;
+  relatedContext: Citation[];
+  relatedExcerpt: string;
 };
 
 export type ChatMessage = {
@@ -162,4 +195,23 @@ export const api = {
     // getMessages
   getMessages: (sessionId: string) =>
     apiFetch<ChatMessage[]>(`/api/chat/sessions/${sessionId}`),
+
+  listSecurityScans: (repoId: string) =>
+    apiFetch<SecurityScan[]>(`/api/repos/${repoId}/security/scans`),
+  runSecurityScan: (repoId: string, commitSha: string) =>
+    apiFetch<SecurityScan>(`/api/repos/${repoId}/security/scans/run`, {
+      method: "POST",
+      body: JSON.stringify({ commitSha }),
+    }),
+  importSecurityScan: (repoId: string, commitSha: string, sarif: string) =>
+    apiFetch<SecurityScanDetail>(`/api/repos/${repoId}/security/scans`, {
+      method: "POST",
+      body: JSON.stringify({ commitSha, sarif }),
+    }),
+  getSecurityScan: (repoId: string, scanId: string) =>
+    apiFetch<SecurityScanDetail>(`/api/repos/${repoId}/security/scans/${scanId}`),
+  reviewSecurityFinding: (repoId: string, scanId: string, findingId: number) =>
+    apiFetch<SecurityReview>(`/api/repos/${repoId}/security/scans/${scanId}/findings/${findingId}/review`, {
+      method: "POST",
+    }),
 };

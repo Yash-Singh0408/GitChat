@@ -56,6 +56,9 @@ public class Repository {
     @Column(name = "indexed_at")
     private Instant indexedAt;
 
+    @Column(name = "indexed_commit_sha", length = 40)
+    private String indexedCommitSha;
+
     @Column(name = "chunk_count", nullable = false)
     @Builder.Default
     private int chunkCount = 0;

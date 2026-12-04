@@ -162,6 +162,7 @@ public class RepoService {
                 repo.getDescription(),
                 repo.getIndexStatus(),
                 repo.getIndexedAt(),
+                repo.getIndexedCommitSha(),
                 repo.getChunkCount(),
                 repo.getFilesTotal(),
                 repo.getFilesProcessed(),

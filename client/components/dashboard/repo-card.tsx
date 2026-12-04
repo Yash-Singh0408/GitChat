@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import {
   ArrowRight,
   ExternalLink,
@@ -10,6 +11,7 @@ import {
   RotateCcw,
   Sparkles,
   FolderOpen,
+  Shield,
 } from "lucide-react";
 
 import { IndexErrorAlert } from "@/components/dashboard/index-error-alert";
@@ -132,7 +134,7 @@ export function RepoCard({ repo }: { repo: Repository }) {
         )}
       </div>
 
-      <div className="mt-auto flex items-center justify-between gap-2 border-t border-dashed border-border/70 p-4">
+      <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-dashed border-border/70 p-4">
         {repo.htmlUrl ? (
           <Button
             variant="ghost"
@@ -146,7 +148,11 @@ export function RepoCard({ repo }: { repo: Repository }) {
           <span />
         )}
 
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" size="sm" render={<Link href={`/dashboard/vulnerabilities/${repo.id}`} />}>
+            <Shield data-icon="inline-start" />
+            Vulnerabilities
+          </Button>
           {repo.indexStatus === "READY" && (
             <Button variant="secondary" size="sm" onClick={openChat}>
               <MessageSquare data-icon="inline-start" />
